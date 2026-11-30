@@ -13,3 +13,9 @@ venv/
 
 # Pytest cache
 .pytest_cache/
+
+# Runtime logs and traces (a curated sample lives in assets/)
+logs/
+
+# Secrets
+.env
