@@ -76,7 +76,7 @@ This is a low-stakes system, but it could still be misused or misread:
 
 ## 8. AI Collaboration
 
-> **Note to self before submitting:** this section records what happened in the development session. Read it, then add or change anything in your own words, since the reflection should reflect your experience.
+**What I took away from working with an AI agent:** it was fast at producing code, tests and documentation, but it wasn't automatically right. Several of its first versions (a threshold, two test expectations, two README claims) were wrong in ways that only showed up when the code was actually run or a trace was read. The lesson for me is that working with AI shifts my job toward specifying the goal clearly, asking for evidence, and verifying every claim against real output before trusting it.
 
 **How I used AI.** I used Claude Code (Anthropic's coding agent) throughout this project. I gave it the assignment instructions and the grading rubric, and it suggested which earlier project to extend, proposed the design, wrote the code, tests and documentation, ran the evaluation, and committed in steps. I chose the base project and reviewed the results, traces and evaluation report.
 

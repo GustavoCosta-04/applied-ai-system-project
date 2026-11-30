@@ -241,6 +241,12 @@ A second bug came from reading a trace, not from a failing test. For *"upbeat ro
 
 Building this showed me that most of the work in an "AI system" happens around the model: choosing what evidence to retrieve, deciding when there's *enough* evidence to answer, and checking the output before a user sees it. The most useful thing I added wasn't the retrieval itself. It was making every decision visible (which document set which field, and how confident the system is), because that's what let me find and fix failures.
 
+### Portfolio: what this project says about me as an AI engineer
+
+This project shows that I treat an AI system as something that has to *earn* trust, not something that's trusted by default. Instead of throwing away my earlier recommender, I extended it: I kept the tested scoring logic and added a retrieval layer that turns everyday language into evidence-backed decisions. I built in guardrails for the ways it can fail, and I measured the result against a baseline (17/17 vs 8/17) rather than just saying it "seems better." I also used an AI coding agent as a collaborator while staying responsible for the result: I checked its work by running it, and I documented where it was wrong. I care about systems that are explainable, honest about their limits, and reproducible by anyone who clones the repo.
+
+**Presentation outline:** [`docs/presentation_outline.md`](docs/presentation_outline.md)
+
 The responsible-AI reflection (AI collaboration, limitations, misuse, testing surprises) is in [**model_card.md**](model_card.md). The agent reasoning traces are in [**ai_interactions.md**](ai_interactions.md).
 
 ---
