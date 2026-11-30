@@ -152,7 +152,12 @@ def build_profile(
 
     # 1. Retrieved knowledge: categorical fields from the best doc, numeric fields
     #    as a relevance-weighted average of the useful docs.
-    useful = [r for r in retrieved if r.score >= MIN_RELEVANCE]
+    # Documents about a genre the user asked to avoid must not shape the profile
+    # (found by reading the trace for "upbeat rock but no metal").
+    useful = [
+        r for r in retrieved
+        if r.score >= MIN_RELEVANCE and r.document.hints["favorite_genre"] not in signals.avoid_genres
+    ]
     if useful:
         top = useful[0].document
         for key in ("favorite_genre", "favorite_mood", "likes_acoustic"):

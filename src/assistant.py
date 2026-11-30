@@ -38,8 +38,8 @@ from src.retriever import PROJECT_ROOT, Retriever, load_knowledge_base
 LOG_DIR = PROJECT_ROOT / "logs"
 TRACE_FILE = LOG_DIR / "agent_trace.jsonl"
 LOW_CONFIDENCE = 0.55
-STRONG_RELEVANCE = 0.20  # top doc score needed when retrieval is the only evidence
-MIN_MARGIN = 0.04        # ...and how far it must lead the runner-up
+STRONG_RELEVANCE = 0.25  # a top doc this strong is trusted on its own...
+MIN_MARGIN = 0.04        # ...otherwise it must lead the runner-up by this much
 
 log = logging.getLogger("vibematch")
 
@@ -119,11 +119,14 @@ class VibeMatchAssistant:
 
         relevant = [r for r in retrieved if r.score >= MIN_RELEVANCE]
         has_direct_evidence = signals.any() or song_ref is not None or bool(signals.unsupported_genres)
-        # When retrieval is the ONLY evidence, it must be strong and unambiguous.
-        # (Found in testing: "what's the weather tomorrow" weakly and equally matched
-        # the summer and rainy-day docs through the word "weather".)
-        retrieval_is_clear = bool(relevant) and relevant[0].score >= STRONG_RELEVANCE and (
-            len(relevant) == 1 or relevant[0].score - relevant[1].score >= MIN_MARGIN
+        # When retrieval is the ONLY evidence, it must be strong OR clearly ahead of
+        # the runner-up. Found in testing: "what's the weather tomorrow" weakly and
+        # almost equally matched the summer and rainy-day docs (0.172 vs 0.171)
+        # through the word "weather". A plain score cut-off also refused
+        # "music for running" (0.19, no runner-up), so the margin matters too.
+        runner_up = relevant[1].score if len(relevant) > 1 else 0.0
+        retrieval_is_clear = bool(relevant) and (
+            relevant[0].score >= STRONG_RELEVANCE or relevant[0].score - runner_up >= MIN_MARGIN
         )
         on_topic = has_direct_evidence or retrieval_is_clear
         self._step(trace, "decide", on_topic=on_topic, relevant_docs=len(relevant),

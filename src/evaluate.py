@@ -47,6 +47,8 @@ CASES: List[Tuple[str, str, Check]] = [
      answered(lambda r: top(r)[0]["genre"] == "r&b")),
     ("acoustic songs for camping", "top pick is folk",
      answered(lambda r: top(r)[0]["genre"] == "folk")),
+    ("music for running", "answers (not refused), top pick energy >= 0.85",
+     answered(lambda r: top(r)[0]["energy"] >= 0.85)),
     ("help me fall asleep", "top pick energy <= 0.35",
      answered(lambda r: top(r)[0]["energy"] <= 0.35)),
     ("upbeat rock but no metal", "rock first, no metal anywhere",

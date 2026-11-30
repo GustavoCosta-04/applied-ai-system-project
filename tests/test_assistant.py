@@ -113,9 +113,17 @@ def test_assistant_refuses_off_topic(assistant):
     assert assistant.ask("what's the weather tomorrow").status == "refused"
 
 
+def test_weak_but_unambiguous_retrieval_is_answered(assistant):
+    # Regression: an early version of the off-topic rule refused this request.
+    resp = assistant.ask("music for running")
+    assert resp.status == "ok" and resp.recommendations[0]["energy"] >= 0.85
+
+
 def test_assistant_respects_avoid_list(assistant):
     resp = assistant.ask("upbeat rock but no metal")
     assert all(s["genre"] != "metal" for s in resp.recommendations)
+    # the avoided genre's document must not leak into the profile either
+    assert all("metal" not in source for source in resp.sources.values())
 
 
 def test_unsupported_genre_lowers_confidence(assistant):
