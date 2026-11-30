@@ -1,0 +1,58 @@
+flowchart TD
+    U(["User request in plain English<br/>e.g. chill music for studying"]) --> G1
+
+    subgraph Guard_In["Input guardrail - src/guardrails.py"]
+        G1{"check_input<br/>empty? too long?<br/>no letters? prompt injection?"}
+    end
+    G1 -- fails --> R1(["Refusal message"])
+    G1 -- passes --> X
+
+    X["extract_signals - src/profile_builder.py<br/>explicit genre, mood, energy,<br/>BPM, acoustic, avoid list"]
+
+    subgraph RAG["Retrieval - src/retriever.py"]
+        KB[("knowledge/<br/>15 genre docs + 15 activity docs")]
+        CAT[("data/songs.csv<br/>18-song catalog")]
+        S1["TF-IDF cosine search<br/>top 3 docs with scores"]
+        S2["Named song or artist lookup<br/>e.g. something like Storm Runner"]
+        KB --> S1
+        CAT --> S2
+    end
+    X --> S1
+    X --> S2
+
+    S1 --> D{"decide<br/>direct evidence, or a strong and<br/>unambiguous retrieval?"}
+    S2 --> D
+    D -- no --> R2(["Off-topic refusal"])
+    D -- yes --> P
+
+    P["build_profile<br/>default, then retrieved hints, then named song,<br/>then explicit words win<br/>records the source of every field"]
+    P --> REC["recommend_songs<br/>original Module 3 scorer<br/>src/recommender.py"]
+    CAT --> REC
+    REC --> G2{"check_recommendations<br/>in catalog? no duplicates?<br/>scores within 0-6?"}
+    G2 -- fails --> R3(["Error message, logged"])
+    G2 -- passes --> GEN
+
+    subgraph Gen["Answer generation - src/generator.py"]
+        GEN["Template answer that cites<br/>retrieved document ids"]
+        LLM["Optional Gemini answer<br/>needs --llm and GEMINI_API_KEY"]
+        G3{"check_generated_text<br/>mentions every pick?<br/>no songs that were not picked?"}
+        LLM --> G3
+        G3 -- fails --> GEN
+    end
+    G2 -- "passes, --llm mode" --> LLM
+    GEN --> C
+    G3 -- passes --> C
+
+    C["score_confidence<br/>understanding x match quality<br/>plus warnings"]
+    C --> OUT(["Ranked songs, reasons,<br/>confidence and warnings"])
+
+    C -. every step .-> LOG[("logs/agent_trace.jsonl<br/>logs/vibematch.log")]
+
+    subgraph Testing["Human and automated checks"]
+        T1["pytest - 63 tests in tests/"]
+        T2["src/evaluate.py<br/>17 cases, RAG vs baseline"]
+        T3["Developer reviews traces<br/>and the eval report"]
+    end
+    OUT -.-> T2
+    LOG -.-> T3
+    T1 -.-> REC
