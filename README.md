@@ -37,7 +37,7 @@ The original README and model card are preserved in [`docs/original_project/`](d
 The full diagram source is in [`diagrams/architecture.mmd`](diagrams/architecture.mmd) (Mermaid). GitHub renders the copy below.
 
 ```mermaid
-flowchart LR
+flowchart TD
     U(["Plain-English request"]) --> G1{"Input guardrail"}
     G1 -- fails --> RF(["Refusal"])
     G1 -- passes --> X["Extract explicit signals"]
